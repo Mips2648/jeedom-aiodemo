@@ -6,12 +6,17 @@ on:
   push:
     branches:
       - master
+    paths:
+      - 'core/**'
+      - 'desktop/**'
+      - 'mobile/**'
+      - 'plugin_info/**'
 
 jobs:
   auto-translate:
     runs-on: ubuntu-latest
     steps:
-      - uses: Mips2648/plugins-translations@add-tests
+      - uses: Mips2648/plugins-translations@v4
         with:
-          target_languages: "en_US,es_ES,de_DE,it_IT,pt_PT"
-          use_core_translations: false
+          target_languages: "en_US,es_ES"
+          use_core_translations: true

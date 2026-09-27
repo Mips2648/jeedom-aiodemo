@@ -1,0 +1,8 @@
+<svg version="1.1" baseProfile="full" width="309" height="348" xmlns="http://www.w3.org/2000/svg"
+    xmlns:xlink="http://www.w3.org/1999/xlink">
+    <rect width="309" height="309" rx="60" ry="60" fill="rgb(150, 201, 39)" />
+    <path d="M99 118 C99 86 123 65 155 65 C186 65 210 85 210 113 C210 136 198 151 179 162 C161 173 154.5 184 154.5 201"
+        fill="none" stroke="white" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" />
+    <circle cx="154.5" cy="252" r="13" fill="white" />
+
+</svg>

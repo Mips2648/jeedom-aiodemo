@@ -6,7 +6,10 @@
 	},
 	"licence": "AGPL",
 	"author": "Jeedom SAS",
-	"require": "4.2.0",
+	"require": "4.5",
+	"os": {
+		"min": 12
+	},
 	"category": "programming",
 	"hasDependency": true,
 	"hasOwnDeamon": true,
