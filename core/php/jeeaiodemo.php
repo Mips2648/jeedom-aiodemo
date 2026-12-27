@@ -18,10 +18,8 @@
 try {
     require_once dirname(__FILE__) . "/../../../../core/php/core.inc.php";
 
-    if (!jeedom::apiAccess(init('apikey'), 'aiodemo')) {
-        echo __('Vous n\'etes pas autorisé à effectuer cette action', __FILE__);
-        die();
-    }
+    aiodemo::handleDaemonBootstrapRequest();
+    aiodemo::denyUnauthorizedDaemonRequest();
 
     if (init('test') != '') {
         echo 'OK';

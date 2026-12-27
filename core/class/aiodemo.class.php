@@ -16,9 +16,15 @@
 */
 
 /* * ***************************Includes********************************* */
+
 require_once __DIR__  . '/../../../../core/php/core.inc.php';
+require_once __DIR__ . '/../../vendor/autoload.php';
+
+use Mips\JeedomTools\UnixSocketDaemonTrait;
 
 class aiodemo extends eqLogic {
+    use UnixSocketDaemonTrait;
+
     public static function deamon_info() {
         $return = array();
         $return['log'] = __CLASS__;
@@ -35,11 +41,11 @@ class aiodemo extends eqLogic {
         return $return;
     }
 
-    private static function getPython3() {
-        if (method_exists('system', 'getCmdPython3')) {
-            return system::getCmdPython3(__CLASS__);
-        }
-        return 'python3 ';
+    public static function cron() {
+        $params = [
+            'action' => 'ping'
+        ];
+        self::sendToDaemon($params);
     }
 
     public static function deamon_start() {
@@ -49,18 +55,13 @@ class aiodemo extends eqLogic {
             throw new Exception(__('Veuillez vérifier la configuration', __FILE__));
         }
 
-        config::remove('discovered_data_topics', __CLASS__);
+        self::launchDaemon(
+            system::getCmdPython3(__CLASS__),
+            realpath(__DIR__ . '/../../resources/aiodemod/aiodemod.py'),
+            network::getNetworkAccess('internal', 'proto:127.0.0.1:port:comp') . '/plugins/aiodemo/core/php/jeeaiodemo.php',
+            config::byKey('cycle', __CLASS__, 2)
+        );
 
-        $path = realpath(dirname(__FILE__) . '/../../resources/aiodemod');
-        $cmd = self::getPython3() . "{$path}/aiodemod.py";
-        $cmd .= ' --loglevel ' . log::convertLogLevel(log::getLogLevel(__CLASS__));
-        $cmd .= ' --socketport ' . 55009;
-        $cmd .= ' --cycle ' . config::byKey('cycle', __CLASS__, 2);
-        $cmd .= ' --callback ' . network::getNetworkAccess('internal', 'proto:127.0.0.1:port:comp') . '/plugins/aiodemo/core/php/jeeaiodemo.php';
-        $cmd .= ' --apikey ' . jeedom::getApiKey(__CLASS__);
-        $cmd .= ' --pid ' . jeedom::getTmpFolder(__CLASS__) . '/daemon.pid';
-        log::add(__CLASS__, 'info', 'Lancement démon:' . self::getPython3() . "{$path}/aiodemod.py");
-        $result = exec($cmd . ' >> ' . log::getPathToLog(__CLASS__ . '_daemon') . ' 2>&1 &');
         $i = 0;
         while ($i < 10) {
             $deamon_info = self::deamon_info();
@@ -153,16 +154,6 @@ class aiodemo extends eqLogic {
             $cmd->setSubType('message');
             $cmd->save();
         }
-    }
-
-    public static function sendToDaemon($params) {
-        log::add(__CLASS__, 'debug', 'params to send to daemon:' . json_encode($params));
-        $params['apikey'] = jeedom::getApiKey(__CLASS__);
-        $payLoad = json_encode($params);
-        $socket = socket_create(AF_INET, SOCK_STREAM, SOL_TCP);
-        socket_connect($socket, '127.0.0.1', 55009);
-        socket_write($socket, $payLoad, strlen($payLoad));
-        socket_close($socket);
     }
 }
 

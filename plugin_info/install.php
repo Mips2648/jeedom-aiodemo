@@ -17,14 +17,26 @@
 
 require_once dirname(__FILE__) . '/../../../core/php/core.inc.php';
 
-// Fonction exécutée automatiquement après l'installation du plugin
+function InstallComposerDependencies() {
+    $pluginId = basename(realpath(__DIR__ . '/..'));
+    log::add($pluginId, 'info', 'Install composer dependencies');
+    $cmd = 'cd ' . __DIR__ . '/../'
+        . ' && export COMPOSER_ALLOW_SUPERUSER=1'
+        . ' && export COMPOSER_HOME="/tmp/composer"'
+        . ' && ' . system::getCmdSudo() . 'composer install --no-ansi --no-dev --no-interaction --no-plugins --no-progress --no-scripts --optimize-autoloader'
+        . ' && ' . system::getCmdSudo() . ' chown -R www-data:www-data *';
+    shell_exec($cmd);
+}
+
+function aiodemo_post_plugin_install() {
+    InstallComposerDependencies();
+}
+
 function aiodemo_install() {
 }
 
-// Fonction exécutée automatiquement après la mise à jour du plugin
 function aiodemo_update() {
 }
 
-// Fonction exécutée automatiquement après la suppression du plugin
 function aiodemo_remove() {
 }
