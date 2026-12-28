@@ -20,8 +20,9 @@ require_once dirname(__FILE__) . '/../../../core/php/core.inc.php';
 function InstallComposerDependencies() {
     $pluginId = basename(realpath(__DIR__ . '/..'));
     log::add($pluginId, 'info', 'Install composer dependencies');
+    log::remove("{$pluginId}_composer");
     $script = escapeshellarg(__DIR__ . '/../resources/install_composer.sh');
-    $log = escapeshellarg(log::getPathToLog($pluginId . '_composer'));
+    $log = escapeshellarg(log::getPathToLog("{$pluginId}_composer"));
     exec(system::getCmdSudo() . '/bin/bash ' . $script . ' >> ' . $log . ' 2>&1');
 }
 
