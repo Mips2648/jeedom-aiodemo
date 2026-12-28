@@ -18,12 +18,16 @@
 /* * ***************************Includes********************************* */
 
 require_once __DIR__  . '/../../../../core/php/core.inc.php';
-require_once __DIR__ . '/../../vendor/autoload.php';
-
-use Mips\JeedomTools\UnixSocketDaemonTrait;
+if (file_exists(__DIR__ . '/../../vendor/autoload.php')) {
+    require_once __DIR__ . '/../../vendor/autoload.php';
+}
+if (!trait_exists('Mips\JeedomTools\UnixSocketDaemonTrait')) {
+    log::add('aiodemo', 'warning', 'Dépendances composer absentes ou obsolètes');
+    return;
+}
 
 class aiodemo extends eqLogic {
-    use UnixSocketDaemonTrait;
+    use Mips\JeedomTools\UnixSocketDaemonTrait;
 
     public static function deamon_info() {
         $return = array();
@@ -57,7 +61,7 @@ class aiodemo extends eqLogic {
 
         self::launchDaemon(
             system::getCmdPython3(__CLASS__),
-            realpath(__DIR__ . '/../../resources/aiodemod/aiodemod.py'),
+            realpath(__DIR__ . '/../../resources/aiodemod.py'),
             network::getNetworkAccess('internal', 'proto:127.0.0.1:port:comp') . '/plugins/aiodemo/core/php/jeeaiodemo.php',
             config::byKey('cycle', __CLASS__, 2)
         );

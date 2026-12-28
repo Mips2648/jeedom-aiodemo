@@ -20,12 +20,9 @@ require_once dirname(__FILE__) . '/../../../core/php/core.inc.php';
 function InstallComposerDependencies() {
     $pluginId = basename(realpath(__DIR__ . '/..'));
     log::add($pluginId, 'info', 'Install composer dependencies');
-    $cmd = 'cd ' . __DIR__ . '/../'
-        . ' && export COMPOSER_ALLOW_SUPERUSER=1'
-        . ' && export COMPOSER_HOME="/tmp/composer"'
-        . ' && ' . system::getCmdSudo() . 'composer install --no-ansi --no-dev --no-interaction --no-plugins --no-progress --no-scripts --optimize-autoloader'
-        . ' && ' . system::getCmdSudo() . ' chown -R www-data:www-data *';
-    shell_exec($cmd);
+    $script = escapeshellarg(__DIR__ . '/../resources/install_composer.sh');
+    $log = escapeshellarg(log::getPathToLog($pluginId . '_composer'));
+    exec(system::getCmdSudo() . '/bin/bash ' . $script . ' >> ' . $log . ' 2>&1');
 }
 
 function aiodemo_post_plugin_install() {
@@ -33,9 +30,19 @@ function aiodemo_post_plugin_install() {
 }
 
 function aiodemo_install() {
+    $pluginId = basename(realpath(__DIR__ . '/..'));
+    if (!class_exists($pluginId)) {
+        InstallComposerDependencies();
+    }
 }
 
 function aiodemo_update() {
+    $pluginId = basename(realpath(__DIR__ . '/..'));
+    if (!class_exists($pluginId)) {
+        $command = 'sudo bash ' . realpath(__DIR__ . '/../resources/install_composer.sh');
+        message::add($pluginId, __('Échec de l\'installation des dépendances composer, consultez le log', __FILE__) . ' ' . $pluginId . '_composer. ' . __('Pour relancer l\'installation, désactivez puis réactivez le plugin, ou exécutez en SSH :', __FILE__) . ' ' . $command);
+        return;
+    }
 }
 
 function aiodemo_remove() {
