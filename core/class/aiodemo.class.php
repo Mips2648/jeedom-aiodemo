@@ -32,6 +32,28 @@ class aiodemo extends eqLogic {
     use Mips\JeedomTools\UnixSocketDaemonTrait;
     use Mips\JeedomTools\PythonRequirementsTrait;
 
+    const PYTHON_PATH = __DIR__ . '/../../resources/venv/bin/python3';
+
+    public static function dependancy_install(): array {
+        log::remove(__CLASS__ . '_update');
+        return array('script' => __DIR__ . '/../../resources/install_#stype#.sh', 'log' => log::getPathToLog(__CLASS__ . '_update'));
+    }
+
+    public static function dependancy_info(): array {
+        $return = array();
+        $return['log'] = log::getPathToLog(__CLASS__ . '_update');
+        $return['progress_file'] = jeedom::getTmpFolder(__CLASS__) . '/dependance';
+        $return['state'] = 'ok';
+        if (file_exists(jeedom::getTmpFolder(__CLASS__) . '/dependance')) {
+            $return['state'] = 'in_progress';
+        } elseif (!file_exists(self::PYTHON_PATH)) {
+            $return['state'] = 'nok';
+        } elseif (!self::pythonRequirementsInstalled(self::PYTHON_PATH, __DIR__ . '/../../resources/requirements.txt')) {
+            $return['state'] = 'nok';
+        }
+        return $return;
+    }
+
     public static function deamon_info() {
         $return = array();
         $return['log'] = __CLASS__;
@@ -45,21 +67,6 @@ class aiodemo extends eqLogic {
             'user' => 'Harrison',
             'password' => 'Harrison4Ever'
         );
-    }
-
-    public static function dependancy_info() {
-        $return = array();
-        $return['log'] = log::getPathToLog(__CLASS__ . '_update');
-        $return['progress_file'] = jeedom::getTmpFolder(__CLASS__) . '/dependance';
-        $return['state'] = 'ok';
-        if (file_exists(jeedom::getTmpFolder(__CLASS__) . '/dependance')) {
-            $return['state'] = 'in_progress';
-        } elseif (!file_exists(system::getCmdPython3(__CLASS__))) {
-            $return['state'] = 'nok';
-        } elseif (!self::pythonRequirementsInstalled(system::getCmdPython3(__CLASS__), __DIR__ . '/../../resources/requirements.txt')) {
-            $return['state'] = 'nok';
-        }
-        return $return;
     }
 
     public static function cron() {
@@ -77,7 +84,7 @@ class aiodemo extends eqLogic {
         }
 
         return self::launchDaemon(
-            system::getCmdPython3(__CLASS__),
+            self::PYTHON_PATH,
             realpath(__DIR__ . '/../../resources/aiodemod.py'),
             'core/php/jeeaiodemo.php',
             config::byKey('cycle', __CLASS__, 2)
