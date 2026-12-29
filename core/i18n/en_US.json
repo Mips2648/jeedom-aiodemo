@@ -53,5 +53,9 @@
         "Supprimer": "Delete",
         "Type": "Kind",
         "Visible": "Visible"
+    },
+    "plugins\/aiodemo\/plugin_info\/install.php": {
+        "Pour relancer l\\'installation, désactivez puis réactivez le plugin, ou exécutez en SSH :": "",
+        "Échec de l\\'installation des dépendances composer, consultez le log": ""
     }
 }
