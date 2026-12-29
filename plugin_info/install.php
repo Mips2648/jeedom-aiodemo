@@ -49,7 +49,7 @@ function aiodemo_update() {
         message::add($pluginId, __('Échec de l\'installation des dépendances composer, consultez le log', __FILE__) . ' ' . $pluginId . '_composer. ' . __('Pour relancer l\'installation, désactivez puis réactivez le plugin, ou exécutez en SSH :', __FILE__) . ' ' . $command);
         return;
     }
-    config::remove('socketport', 'aiodemo');
+    config::remove('socketport', $pluginId);
 }
 
 function aiodemo_remove() {
