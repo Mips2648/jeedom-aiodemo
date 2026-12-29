@@ -1,5 +1,5 @@
 {
     "require": {
-        "mips/jeedom-tools": "3.1"
+        "mips/jeedom-tools": "^3.1"
     }
 }

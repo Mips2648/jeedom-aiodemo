@@ -18,21 +18,8 @@
 try {
     require_once dirname(__FILE__) . "/../../../../core/php/core.inc.php";
 
-    aiodemo::handleDaemonBootstrapRequest();
-    aiodemo::denyUnauthorizedDaemonRequest();
-
-    if (init('test') != '') {
-        echo 'OK';
-        log::add('aiodemo', 'debug', 'test from daemon');
-        die();
-    }
-    $result = json_decode(file_get_contents("php://input"), true);
-    if (!is_array($result)) {
-        die();
-    } else {
-
-        aiodemo::handleFeedback($result);
-    }
+    $data = aiodemo::handleDaemonCallback();
+    aiodemo::handleFeedback($data);
 
     echo 'OK';
 } catch (Exception $e) {

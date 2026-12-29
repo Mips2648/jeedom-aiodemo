@@ -22,26 +22,42 @@ require_once __DIR__  . '/../../../../core/php/core.inc.php';
 if (file_exists(__DIR__ . '/../../vendor/autoload.php')) {
     require_once __DIR__ . '/../../vendor/autoload.php';
 }
-if (!trait_exists('Mips\JeedomTools\UnixSocketDaemonTrait')) {
+if (!trait_exists('Mips\JeedomTools\BaseDaemonTrait')) {
     log::add(basename(__FILE__, '.class.php'), 'warning', 'Dépendances composer absentes ou obsolètes');
     return;
 }
 
 class aiodemo extends eqLogic {
+    use Mips\JeedomTools\EqLogicTrait;
     use Mips\JeedomTools\UnixSocketDaemonTrait;
+    use Mips\JeedomTools\PythonRequirementsTrait;
 
     public static function deamon_info() {
         $return = array();
         $return['log'] = __CLASS__;
         $return['launchable'] = 'ok';
-        $return['state'] = 'nok';
-        $pid_file = jeedom::getTmpFolder(__CLASS__) . '/daemon.pid';
-        if (file_exists($pid_file)) {
-            if (@posix_getsid(trim(file_get_contents($pid_file)))) {
-                $return['state'] = 'ok';
-            } else {
-                shell_exec(system::getCmdSudo() . 'rm -rf ' . $pid_file . ' 2>&1 > /dev/null');
-            }
+        $return['state'] = self::isDaemonRunning() ? 'ok' : 'nok';
+        return $return;
+    }
+
+    protected static function getDaemonBootstrapData(): array {
+        return array(
+            'user' => 'Harrison',
+            'password' => 'Harrison4Ever'
+        );
+    }
+
+    public static function dependancy_info() {
+        $return = array();
+        $return['log'] = log::getPathToLog(__CLASS__ . '_update');
+        $return['progress_file'] = jeedom::getTmpFolder(__CLASS__) . '/dependance';
+        $return['state'] = 'ok';
+        if (file_exists(jeedom::getTmpFolder(__CLASS__) . '/dependance')) {
+            $return['state'] = 'in_progress';
+        } elseif (!file_exists(system::getCmdPython3(__CLASS__))) {
+            $return['state'] = 'nok';
+        } elseif (!self::pythonRequirementsInstalled(system::getCmdPython3(__CLASS__), __DIR__ . '/../../resources/requirements.txt')) {
+            $return['state'] = 'nok';
         }
         return $return;
     }
@@ -60,41 +76,16 @@ class aiodemo extends eqLogic {
             throw new Exception(__('Veuillez vérifier la configuration', __FILE__));
         }
 
-        self::launchDaemon(
+        return self::launchDaemon(
             system::getCmdPython3(__CLASS__),
             realpath(__DIR__ . '/../../resources/aiodemod.py'),
-            network::getNetworkAccess('internal', 'proto:127.0.0.1:port:comp') . '/plugins/aiodemo/core/php/jeeaiodemo.php',
+            'core/php/jeeaiodemo.php',
             config::byKey('cycle', __CLASS__, 2)
         );
-
-        $i = 0;
-        while ($i < 10) {
-            $deamon_info = self::deamon_info();
-            if ($deamon_info['state'] == 'ok') {
-                break;
-            }
-            sleep(1);
-            $i++;
-        }
-        if ($i >= 10) {
-            log::add(__CLASS__, 'error', __('Impossible de lancer le démon', __FILE__), 'unableStartDeamon');
-            return false;
-        }
-        message::removeAll(__CLASS__, 'unableStartDeamon');
-
-        return true;
     }
 
     public static function deamon_stop() {
-        $pid_file = jeedom::getTmpFolder(__CLASS__) . '/daemon.pid';
-        if (file_exists($pid_file)) {
-            $pid = intval(trim(file_get_contents($pid_file)));
-            system::kill($pid);
-        }
-        sleep(1);
-        system::kill('aiodemod.py');
-        // system::fuserk(config::byKey('socketport', __CLASS__));
-        sleep(1);
+        self::stopDaemon();
     }
 
     public static function handleFeedback($message) {
@@ -163,8 +154,7 @@ class aiodemo extends eqLogic {
 }
 
 class aiodemoCmd extends cmd {
-    // Exécution d'une commande
-    public function execute($_options = array()) {
+    public function execute($_options = array()): bool {
         $params = [
             'action' => $this->getLogicalId()
         ];
@@ -173,6 +163,6 @@ class aiodemoCmd extends cmd {
                 $params['message'] = !empty($_options['message']) ? $_options['message'] : "Async IO is amazing";
                 break;
         }
-        aiodemo::sendToDaemon($params);
+        return aiodemo::sendToDaemon($params);
     }
 }

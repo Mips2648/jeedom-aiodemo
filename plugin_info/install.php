@@ -38,12 +38,18 @@ function aiodemo_install() {
 }
 
 function aiodemo_update() {
+    $packagesFile = __DIR__ . '/packages.json';
+    if (file_exists($packagesFile)) {
+        unlink($packagesFile);
+    }
+
     $pluginId = basename(realpath(__DIR__ . '/..'));
     if (!class_exists($pluginId)) {
         $command = 'sudo bash ' . realpath(__DIR__ . '/../resources/install_composer.sh');
         message::add($pluginId, __('Échec de l\'installation des dépendances composer, consultez le log', __FILE__) . ' ' . $pluginId . '_composer. ' . __('Pour relancer l\'installation, désactivez puis réactivez le plugin, ou exécutez en SSH :', __FILE__) . ' ' . $command);
         return;
     }
+    config::remove('socketport', 'aiodemo');
 }
 
 function aiodemo_remove() {
