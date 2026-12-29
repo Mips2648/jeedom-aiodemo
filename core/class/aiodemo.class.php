@@ -18,11 +18,12 @@
 /* * ***************************Includes********************************* */
 
 require_once __DIR__  . '/../../../../core/php/core.inc.php';
+
 if (file_exists(__DIR__ . '/../../vendor/autoload.php')) {
     require_once __DIR__ . '/../../vendor/autoload.php';
 }
 if (!trait_exists('Mips\JeedomTools\UnixSocketDaemonTrait')) {
-    log::add('aiodemo', 'warning', 'Dépendances composer absentes ou obsolètes');
+    log::add(basename(__FILE__, '.class.php'), 'warning', 'Dépendances composer absentes ou obsolètes');
     return;
 }
 

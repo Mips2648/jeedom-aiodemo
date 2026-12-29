@@ -41,4 +41,4 @@ export COMPOSER_ALLOW_SUPERUSER=1
 export COMPOSER_HOME="/tmp/composer"
 
 composer install --no-ansi --no-dev --no-interaction --no-plugins --no-progress --no-scripts --optimize-autoloader
-chown -R www-data:www-data *
+chown -R www-data:www-data "$PLUGIN_DIR"
