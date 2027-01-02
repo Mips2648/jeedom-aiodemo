@@ -8,10 +8,10 @@ updates:
   # Maintain python pip dependencies in your 'requirement.txt' file
   - package-ecosystem: "pip"
     directory: "/resources"
-    target-branch: "beta"
+    target-branch: "master"
     schedule:
       interval: weekly
-  
+
   # Maintain NodeJS dependencies in 'package.json'
   - package-ecosystem: npm
     directory: "/resources/"
@@ -19,12 +19,19 @@ updates:
       interval: weekly
     open-pull-requests-limit: 10
     versioning-strategy: increase
-    target-branch: "beta"
+    target-branch: "master"
+
+  - package-ecosystem: "composer"
+    # Files stored in repository root
+    directory: "/"
+    target-branch: "master"
+    schedule:
+      interval: "weekly"
 
   # Maintain any github-actions workflow
-  # https://docs.github.com/en/code-security/dependabot/working-with-dependabot/keeping-your-actions-up-to-date-with-dependabot    
+  # https://docs.github.com/en/code-security/dependabot/working-with-dependabot/keeping-your-actions-up-to-date-with-dependabot
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
       interval: "monthly"
-    target-branch: "beta"
+    target-branch: "master"
