@@ -4,20 +4,20 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "d1956e3103ddc16ddec0f9b0868ac818",
+    "content-hash": "98d9e206bb3fd2fef907f4f2587ff825",
     "packages": [
         {
             "name": "mips/jeedom-tools",
-            "version": "v3.1.0",
+            "version": "v3.1.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Mips2648/jeedom-tools.git",
-                "reference": "76f5525d7d51ce0ea5a8dd6972674e08348fe26c"
+                "reference": "4e9dd08e3f5624bb15ce1c1300f29e22fc84e1e1"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Mips2648/jeedom-tools/zipball/76f5525d7d51ce0ea5a8dd6972674e08348fe26c",
-                "reference": "76f5525d7d51ce0ea5a8dd6972674e08348fe26c",
+                "url": "https://api.github.com/repos/Mips2648/jeedom-tools/zipball/4e9dd08e3f5624bb15ce1c1300f29e22fc84e1e1",
+                "reference": "4e9dd08e3f5624bb15ce1c1300f29e22fc84e1e1",
                 "shasum": ""
             },
             "require": {
@@ -29,6 +29,9 @@
             },
             "type": "library",
             "autoload": {
+                "files": [
+                    "src/functions.php"
+                ],
                 "psr-4": {
                     "Mips\\JeedomTools\\": "src/"
                 }
@@ -45,7 +48,7 @@
             "description": "Jeedom tools for plugin dev",
             "support": {
                 "issues": "https://github.com/Mips2648/jeedom-tools/issues",
-                "source": "https://github.com/Mips2648/jeedom-tools/tree/v3.1.0"
+                "source": "https://github.com/Mips2648/jeedom-tools/tree/v3.1.2"
             },
             "funding": [
                 {
@@ -53,7 +56,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-28T16:42:13+00:00"
+            "time": "2027-01-02T11:41:53+00:00"
         }
     ],
     "packages-dev": [],
